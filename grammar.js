@@ -118,6 +118,11 @@ function loopSymbol(symbol) {
     return seq(optional(seq(optional('cl'), ':')), symbol)
 }
 
+// One `var [type] [= value]` binding of a loop `with` clause.
+function withBinding($) {
+    return seq(choice($._form, seq($._form, repeat($._gap), field('type', $._form))), repeat($._gap), optSeq(loopSymbol("="), repeat($._gap)), optSeq($._form, repeat($._gap)))
+}
+
 function optSeq(...args) {
     return optional(seq(...args))
 }
@@ -192,6 +197,7 @@ module.exports = grammar(clojure, {
             seq(field('numberOfArgs', $._format_token), '*'),
             seq('/', choice(alias($._package_lit_without_slash, $.package_lit), $._sym_lit_without_slash), '/'),
             '?',
+            '*',
             "Newline",
             seq(repeat(choice($._format_token, ',')), /[$rRbBdDgGxXeEoOsStTfF]/),
         ),
@@ -220,6 +226,7 @@ module.exports = grammar(clojure, {
             'across',
             'being',
             'using',
+            'of-type',
             /being (the|each) (hash-key[s]?|hash-value[s]?|present-symbol[s]?) (in|of)/,
             'below',
             'above',
@@ -240,11 +247,11 @@ module.exports = grammar(clojure, {
         accumulation_verb: _ => loopSymbol(/(maximize|minimize|(collect|append|nconc|count)(ing)?|sum(ming)?|maximizing|minimizing)/),
         for_clause: $ => choice(seq(choice(loopSymbol('for'), loopSymbol('and'), loopSymbol('as')), repeat($._gap), field('variable', $._form), optional(field('type', seq(repeat($._gap), $._form))),
             repeat1($._for_part)), loopSymbol('and')),
-        with_clause: $ => seq(loopSymbol('with'), repeat($._gap), choice($._form, seq($._form, repeat($._gap), field('type', $._form))), repeat($._gap), optSeq(loopSymbol("="), repeat($._gap)), optSeq($._form, repeat($._gap))),
+        with_clause: $ => seq(loopSymbol('with'), repeat($._gap), withBinding($), repeat(seq(loopSymbol('and'), repeat($._gap), withBinding($)))),
         do_clause: $ => prec.left(seq(loopSymbol('do'), repeat1(prec.left(seq(repeat($._gap), $._form, repeat($._gap)))))),
         while_clause: $ => prec.left(seq(choice(loopSymbol('while'), loopSymbol('until')), repeat($._gap), $._form)),
         repeat_clause: $ => prec.left(seq(loopSymbol('repeat'), repeat($._gap), $._form)),
-        condition_clause: $ => prec.left(choice(seq(choice(loopSymbol('when'), loopSymbol('if'), loopSymbol('unless'), loopSymbol('always'), loopSymbol('thereis'), loopSymbol('never')), repeat($._gap), $._form), loopSymbol("else"))),
+        condition_clause: $ => prec.left(choice(seq(choice(loopSymbol('when'), loopSymbol('if'), loopSymbol('unless'), loopSymbol('always'), loopSymbol('thereis'), loopSymbol('never')), repeat($._gap), $._form), loopSymbol("else"), loopSymbol("end"))),
         accumulation_clause: $ => seq($.accumulation_verb, repeat($._gap), $._form, optional(seq(repeat($._gap), loopSymbol('into'), repeat($._gap), $._form))),
         termination_clause: $ => prec.left(seq(choice(loopSymbol('finally'), loopSymbol('return'), loopSymbol('initially')), repeat($._gap), $._form)),
 
@@ -284,7 +291,7 @@ module.exports = grammar(clojure, {
                     field('function_name', $._form),
                     optional(field('specifier', seq(repeat($._gap), choice($.kwd_lit, $.sym_lit)))),
                     repeat($._gap),
-                    field('lambda_list', choice($.list_lit, $.unquoting_lit))),
+                    field('lambda_list', choice($.list_lit, $.nil_lit, $.unquoting_lit))),
                 seq(field('keyword', alias('lambda', $.defun_keyword)),
                     repeat($._gap),
                     field('lambda_list', choice($.list_lit, $.unquoting_lit)))

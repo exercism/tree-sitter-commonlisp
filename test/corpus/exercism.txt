@@ -1,0 +1,179 @@
+================================================================================
+Defun with nil as the lambda list
+================================================================================
+
+(defun expected-time nil "doc" 337)
+
+--------------------------------------------------------------------------------
+
+(source
+  (list_lit
+    (defun
+      (defun_header
+        (defun_keyword)
+        (sym_lit)
+        (nil_lit))
+      (str_lit)
+      (num_lit))))
+
+================================================================================
+Loop with several bindings joined by and
+================================================================================
+
+(loop for factor from 1 to 5 with q and m
+      do (g q m))
+
+--------------------------------------------------------------------------------
+
+(source
+  (list_lit
+    (loop_macro
+      (loop_clause
+        (for_clause
+          (sym_lit)
+          (for_clause_word)
+          (num_lit)
+          (for_clause_word)
+          (num_lit)))
+      (loop_clause
+        (with_clause
+          (sym_lit)
+          (sym_lit)))
+      (loop_clause
+        (do_clause
+          (list_lit
+            (sym_lit)
+            (sym_lit)
+            (sym_lit)))))))
+
+================================================================================
+Loop with with-and bindings and values
+================================================================================
+
+(loop with n = 1
+        and p = 2
+        while p)
+
+--------------------------------------------------------------------------------
+
+(source
+  (list_lit
+    (loop_macro
+      (loop_clause
+        (with_clause
+          (sym_lit)
+          (num_lit)))
+      (loop_clause
+        (for_clause
+          (sym_lit)
+          (for_clause_word)
+          (num_lit)))
+      (loop_clause
+        (while_clause
+          (sym_lit))))))
+
+================================================================================
+Loop with if, else and end
+================================================================================
+
+(loop for s on l
+      if (cdr s)
+        collect (a s) into out
+      else
+        collect (b s) into out
+      end
+      finally (return out))
+
+--------------------------------------------------------------------------------
+
+(source
+  (list_lit
+    (loop_macro
+      (loop_clause
+        (for_clause
+          (sym_lit)
+          (for_clause_word)
+          (sym_lit)))
+      (loop_clause
+        (condition_clause
+          (list_lit
+            (sym_lit)
+            (sym_lit))))
+      (loop_clause
+        (accumulation_clause
+          (accumulation_verb)
+          (list_lit
+            (sym_lit)
+            (sym_lit))
+          (sym_lit)))
+      (loop_clause
+        (condition_clause))
+      (loop_clause
+        (accumulation_clause
+          (accumulation_verb)
+          (list_lit
+            (sym_lit)
+            (sym_lit))
+          (sym_lit)))
+      (loop_clause
+        (condition_clause))
+      (loop_clause
+        (termination_clause
+          (list_lit
+            (sym_lit)
+            (sym_lit)))))))
+
+================================================================================
+Loop with of-type
+================================================================================
+
+(loop for (a . b) of-type (integer . string) in xs
+      collect a)
+
+--------------------------------------------------------------------------------
+
+(source
+  (list_lit
+    (loop_macro
+      (loop_clause
+        (for_clause
+          (list_lit
+            (sym_lit)
+            (sym_lit))
+          (for_clause_word)
+          (list_lit
+            (sym_lit)
+            (sym_lit))
+          (for_clause_word)
+          (sym_lit)))
+      (loop_clause
+        (accumulation_clause
+          (accumulation_verb)
+          (sym_lit))))))
+
+================================================================================
+Format directive ~:*
+================================================================================
+
+(format nil "~[no~:;~:*~R~] bottles" 1)
+
+--------------------------------------------------------------------------------
+
+(source
+  (list_lit
+    (sym_lit)
+    (nil_lit)
+    (str_lit
+      (format_specifier
+        (format_directive_type))
+      (format_specifier
+        (format_modifiers)
+        (format_directive_type))
+      (format_specifier
+        (format_modifiers)
+        (format_directive_type))
+      (format_specifier
+        (format_directive_type))
+      (format_specifier
+        (format_directive_type)))
+    (num_lit)))

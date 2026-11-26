@@ -603,6 +603,10 @@
             "named": true
           },
           {
+            "type": "nil_lit",
+            "named": true
+          },
+          {
             "type": "unquoting_lit",
             "named": true
           }
@@ -4741,6 +4745,10 @@
     "named": false
   },
   {
+    "type": "end",
+    "named": false
+  },
+  {
     "type": "fancy_literal",
     "named": true
   },
@@ -4783,6 +4791,10 @@
   {
     "type": "nil_lit",
     "named": true
+  },
+  {
+    "type": "of-type",
+    "named": false
   },
   {
     "type": "on",
